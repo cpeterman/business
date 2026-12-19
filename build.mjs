@@ -95,23 +95,24 @@ noscript{display:block;margin-top:12px;color:#e11d48;font-size:14px}
     return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(m){
       return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITER,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['decrypt'])});
   }
-  function open(key){
-    return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct).then(function(pt){
-      var html=new TextDecoder().decode(pt);document.open();document.write(html);document.close();
-    });
+  function dec(key){
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct).then(function(pt){return new TextDecoder().decode(pt)});
   }
+  function show(html){document.open();document.write(html);document.close()}
   function saved(){try{var v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.t===tag?v.k:null}catch(e){return null}}
   function forget(){try{localStorage.removeItem(KEY)}catch(e){}}
   if(!window.crypto||!crypto.subtle){msg('This browser cannot unlock the page. Open it over https in a current browser.');$('go').disabled=true;return}
   var k=saved();
-  if(k){crypto.subtle.importKey('raw',b64(k),'AES-GCM',true,['decrypt']).then(open).catch(function(){forget()})}
+  if(k){crypto.subtle.importKey('raw',b64(k),'AES-GCM',true,['decrypt']).then(dec).then(show).catch(function(){forget()})}
   $('f').addEventListener('submit',function(e){
-    e.preventDefault();var pw=$('pw').value;if(!pw)return;
+    e.preventDefault();var pw=$('pw').value,keep=$('keep').checked;if(!pw)return;
     $('go').disabled=true;msg('Unlocking…');
     derive(pw).then(function(key){
-      return open(key).then(function(){return key}).catch(function(){throw new Error('bad')});
-    }).then(function(key){
-      if($('keep')&&$('keep').checked)return crypto.subtle.exportKey('raw',key).then(function(raw){try{localStorage.setItem(KEY,JSON.stringify({t:tag,k:tob64(new Uint8Array(raw))}))}catch(e){}});
+      return dec(key).then(function(html){
+        // save the sign-in first: showing the app replaces this page
+        var saveIt=keep?crypto.subtle.exportKey('raw',key).then(function(raw){try{localStorage.setItem(KEY,JSON.stringify({t:tag,k:tob64(new Uint8Array(raw))}))}catch(x){}}):Promise.resolve();
+        return saveIt.then(function(){show(html)});
+      });
     }).catch(function(){$('go').disabled=false;$('pw').select();msg('That passcode did not work.')});
   });
   $('pw').focus();
