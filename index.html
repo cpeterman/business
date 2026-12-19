@@ -329,7 +329,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
   #v-log .ph h2{font-size:24px}
   #v-log .ph p{font-size:13px;margin-top:2px}
   #v-log .dn{display:flex;gap:8px;align-items:flex-end}
-  #v-log .dn>div:first-child{flex:0 0 138px;min-width:0}
+  #v-log .dn>div:first-child{flex:0 0 132px;min-width:0;overflow:hidden;border-radius:10px}
+  #v-log .dn input[type=date]{width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
   #v-log .dn>div:last-child{flex:1;min-width:0}
   #v-log .dn label{font-size:12px;margin-bottom:3px}
   #v-log .dn input{min-height:40px;font-size:15px;padding:6px 10px;border-radius:10px;max-width:100%;text-align:left}
@@ -343,7 +344,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
   .trip .dt{font-size:13px}
   .trip .nm{font-size:15px}
   .trip .am{font-size:15px}
-  .trip .am small{font-size:12px;display:inline;margin-left:4px}
+  .trip .am{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 6px}
+  .trip .am small{font-size:12px;display:inline;margin:0}
+  #v-log .locs{align-items:start}
   .trip .tp{font-size:11px;padding:0 7px;margin-top:1px}
 }
 </style>
@@ -1446,7 +1449,7 @@ function renderLog(){
   let s='Minnesota rate today: '+(rateFor(t)*100).toFixed(1).replace(/\.0$/,'')+'¢ per mile';
   if(!rates().some(x=>x.from.slice(0,4)===t.slice(0,4)))s+=' (this year’s rate not added yet)';
   $('ratenow').textContent=s;
-  $('locs').innerHTML=S.locs.map(l=>`<button class="loc" data-id="${esc(l.id)}"><b>${esc(l.name)}</b><span>${mi(l.miles)} mi round trip · ${usd(r2((+l.miles||0)*r))}</span></button>`).join('');
+  $('locs').innerHTML=S.locs.map(l=>`<button class="loc" data-id="${esc(l.id)}"><b>${esc(l.name)}</b><span>${mi(l.miles)} mi · ${usd(r2((+l.miles||0)*r))}</span></button>`).join('');
   $('noloc').classList.toggle('hidden',!(loaded&&!S.locs.length));
   const te=$('tedit');if(!te.classList.contains('hidden')&&!te.contains(document.activeElement))paintEdit();
   $('connect').classList.toggle('hidden',Sync.connected);
