@@ -286,6 +286,27 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .loc{min-height:0;padding:10px 12px;gap:2px;border-radius:12px;box-shadow:none}
 .loc b{font-size:15px;line-height:1.25}
 .loc span{font-size:12px;line-height:1.3}
+
+/* phone simplification */
+.moreb{display:none}
+@media(max-width:860px){
+  .moreb{display:inline-flex}
+  #v-txns .xtra,#v-txns #txCsv,#v-txns #rgRec{display:none}
+  #v-txns.showx .xtra,#v-txns.showx #txCsv,#v-txns.showx #rgRec{display:inline-flex}
+  #v-txns .ph p{display:none}
+  .acct{min-width:0;padding:10px 14px}.acct.add{min-width:0}
+  .filters select{display:none;flex:1 1 40%}.filters.open select{display:block}
+  .filters #rgQ{flex:1 1 0;min-width:0}
+  .filters .moreb{flex:none}
+  .chartcard{display:none}
+  #v-settings>.panel.acc>h2{cursor:pointer;margin:0!important;display:flex;justify-content:space-between;align-items:center}
+  #v-settings>.panel.acc>h2::after{content:'–';color:var(--mute)}
+  #v-settings>.panel.acc.shut>h2::after{content:'+'}
+  #v-settings>.panel.acc.shut>*:not(h2){display:none}
+  #v-settings>.panel{margin-top:12px!important}
+  .ph{margin-bottom:14px}.ph p{display:none}
+  #v-log .ph p{display:block}
+}
 </style>
 </head>
 <body>
@@ -313,15 +334,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
     <div class="ph"><div><h2>Log a trip</h2><p id="ratenow"></p></div></div>
     <div id="connect" class="banner hidden"><div class="row"><span>Connect your GitHub data file so everything syncs between your phone and computer.</span><span class="sp"></span><button class="dark" id="go-sync">Connect</button></div></div>
     <div class="grid"><div><label for="d">Trip date</label><input type="date" id="d"></div><div><label for="nt">Note (optional)</label><input id="nt" placeholder="Added to the next trip you tap"></div></div>
+    <div class="row" style="gap:8px;margin:10px 0 0"><button id="tCustomBtn">Custom trip</button><button id="tEditBtn">Edit places</button></div>
+    <div id="tcustom" class="panel hidden" style="margin-top:10px"><div class="lrow" style="grid-template-columns:minmax(0,1fr) 90px"><input id="cn" placeholder="Where to?" aria-label="Where to"><input id="cm" inputmode="decimal" placeholder="Miles" aria-label="Round-trip miles"></div><div class="row" style="gap:8px"><button class="pri" id="cgo">Log trip</button><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="csave" style="width:auto;min-height:0"> Save as a place</label></div></div>
+    <div id="tedit" class="panel hidden" style="margin-top:10px"></div>
     <div id="locs" class="locs"></div>
     <div id="noloc" class="panel hidden"><p style="margin:0 0 12px"><b>Add the places you drive to.</b> Give each one a name and its round-trip miles, then logging a trip is one tap.</p><button class="pri" id="go-setup">Add locations</button></div>
     <h3 style="margin:22px 0 6px">Recent trips</h3><div id="recent"></div>
   </section>
   <section id="v-trips" class="hidden">
     <div class="ph"><div><h2>Trips</h2><p id="tsum"></p></div></div>
-    <div class="panel" style="margin-bottom:20px"><h3 style="font-size:20px;margin-bottom:10px">Invoice your trips</h3>
+    <details class="panel" style="margin-bottom:20px"><summary style="font-weight:700;font-size:18px;cursor:pointer">Invoice your trips</summary><div style="height:10px"></div>
       <div class="grid"><div><label for="if">Trips from</label><input type="date" id="if"></div><div><label for="it">Through</label><input type="date" id="it"></div><div><label for="ic">Bill to</label><select id="ic"></select></div><div><label for="in">Invoice number</label><input id="in" inputmode="numeric"></div></div>
-      <div class="isum" id="isum"></div><button class="pri" id="icr" disabled>Create invoice</button></div>
+      <div class="isum" id="isum"></div><button class="pri" id="icr" disabled>Create invoice</button></details>
     <div class="chips" id="tf" style="margin-bottom:6px"><button data-f="all">All</button><button data-f="un">Not invoiced</button><button data-f="wait">Invoiced</button><button data-f="paid">Paid</button></div>
     <div id="tl"></div>
   </section>
@@ -497,7 +521,7 @@ function renderHome(){
     <div class="card"><div class="k"><i style="background:#2f7fd1"></i>Mileage not invoiced</div><div class="v">${esc(usd(S.trips.filter(x=>tripStatus(x)==='un').reduce((a,x)=>a+(+x.amount||0),0)))}</div></div>
     <div class="card"><div class="k"><i style="background:var(--band)"></i>Net profit, ${yr}</div><div class="v">${esc(money(net))}</div></div>
   </div>
-  <div class="card" style="margin-bottom:20px"><div class="row"><h3 style="font-size:19px">Money in and out, last 12 months</h3><span class="sp"></span><div class="legend"><span><i style="background:var(--band)"></i>In</span><span><i style="background:var(--acc)"></i>Out</span></div></div>
+  <div class="card chartcard" style="margin-bottom:20px"><div class="row"><h3 style="font-size:19px">Money in and out, last 12 months</h3><span class="sp"></span><div class="legend"><span><i style="background:var(--band)"></i>In</span><span><i style="background:var(--acc)"></i>Out</span></div></div>
     <div class="chart">${ms.map(m=>`<div class="col" title="${esc(m.lab)}: in ${esc(money(m.inc))}, out ${esc(money(m.exp))}"><i style="height:${(m.inc/mx*100).toFixed(1)}%"></i><i style="height:${(m.exp/mx*100).toFixed(1)}%"></i></div>`).join('')}</div>
     <div class="chart-l">${ms.map(m=>`<span>${esc(m.lab)}</span>`).join('')}</div></div>
   <div class="two">
@@ -731,7 +755,7 @@ function ledger(){   // every money movement for the home feed: oldest first, in
 }
 
 /* ----- register ----- */
-const rg={acct:'all',q:'',year:'all',cat:'all',status:'all'};
+const rg={acct:'all',q:'',year:'all',cat:'all',status:'all'};let rgf=false,rgm=false;
 let txEdit=null,recon=null,imp=null,pendingReceipt=null,rmReceipt=false;
 function regRows(){
   const A=rg.acct,rows=[];
@@ -763,14 +787,14 @@ function renderTxns(){
   const list=accts(),total=r2c(list.reduce((a,x)=>a+acctBalance(x.id),0));
   const one=rg.acct!=='all';
   const none=!list.length&&Object.keys(S.txns).length===0;
-  $('v-txns').innerHTML=`<div class="ph"><div><h2>Register</h2><p>Every dollar in and out, by account</p></div><span class="sp"></span>
-    <button id="rgImp">Import bank CSV</button><button id="addXfer">Transfer</button><button id="addInc">Add income</button><button class="pri" id="addExp">Add expense</button></div>
+  $('v-txns').innerHTML=`<div class="ph"><div><h2>Register</h2><p>Every dollar in and out</p></div><span class="sp"></span>
+    <button class="xtra" id="rgImp">Import bank CSV</button><button class="xtra" id="addXfer">Transfer</button><button id="addInc">Add income</button><button class="pri" id="addExp">Add expense</button><button class="moreb" id="rgMore" aria-label="More actions">⋯</button></div>
   <div class="accts"><button class="acct" data-acct="all" aria-pressed="${!one}"><span>All accounts</span><b>${esc(money(total))}</b></button>
-    ${list.map(a=>`<button class="acct" data-acct="${esc(a.id)}" aria-pressed="${rg.acct===a.id}"><span>${esc(a.name)} <small>${esc(ACCT_TYPES[a.type]||'')}</small></span><b>${esc(money(acctBalance(a.id)))}</b></button>`).join('')}
-    <button class="acct add" id="goAccts"><span>+ Add or edit accounts</span></button></div>
+    ${list.map(a=>`<button class="acct" data-acct="${esc(a.id)}" aria-pressed="${rg.acct===a.id}"><span>${esc(a.name)}</span><b>${esc(money(acctBalance(a.id)))}</b></button>`).join('')}
+    <button class="acct add" id="goAccts"><span>+ Accounts</span></button></div>
   ${recon?reconPanel():''}${imp?impPanel():''}${txEdit?txForm(txEdit):''}
-  <div class="filters">
-    <input id="rgQ" type="search" placeholder="Search payee, category or memo" value="${esc(rg.q)}">
+  <div class="filters${rgf?' open':''}">
+    <input id="rgQ" type="search" placeholder="Search" value="${esc(rg.q)}"><button class="moreb" id="rgFilt">Filters</button>
     <select id="rgYear" aria-label="Year"><option value="all">All years</option>${years.map(y=>`<option ${y===rg.year?'selected':''}>${esc(y)}</option>`).join('')}</select>
     <select id="rgCat" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===rg.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select id="rgStatus" aria-label="Show">${[['all','Everything'],['uncleared','Not cleared'],['unrec','Not reconciled'],['norcpt','Expenses without a receipt'],['uncat','Uncategorized']].map(([k,l])=>`<option value="${k}" ${rg.status===k?'selected':''}>${l}</option>`).join('')}</select>
@@ -983,6 +1007,8 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='x-view')return showReceipt(txEdit.receipt.path);
   if(b.id==='x-rm'){rmReceipt=true;const keep=readForm();txEdit={...txEdit,...keep,invoiceLink:undefined};return renderTxns()}
   if(b.id==='x-open'){const id=txEdit.invoiceId;txEdit=null;return openInvoice(id)}
+  if(b.id==='rgMore'){rgm=!rgm;$('v-txns').classList.toggle('showx',rgm);return}
+  if(b.id==='rgFilt'){rgf=!rgf;b.parentElement.classList.toggle('open',rgf);return}
   if(b.id==='txCsv')return saveFile(`Register-${today()}.csv`,new Blob([txCSV()],{type:'text/csv'}),'Register exported');
   if(b.id==='rgImp'){if(!imp){const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv,text/plain';inp.onchange=async()=>{const f=inp.files[0];if(f)impStart(await f.text(),f.name)};inp.click()}return}
   if(b.id==='im-cancel'){imp=null;return renderTxns()}
@@ -1230,7 +1256,9 @@ function renderSettings(){
   <div class="sec row"><button class="pri" id="saveBiz">Save</button><span class="saved" id="bizSaved"></span></div></div>
   ${accountSettings()}
   ${mileageSettings()}`;
+  document.querySelectorAll('#v-settings>.panel').forEach((p,i)=>{p.classList.add('acc');if(i>0)p.classList.add('shut')});
 }
+$('v-settings').addEventListener('click',e=>{const h=e.target.closest('#v-settings>.panel.acc>h2');if(h)h.parentElement.classList.toggle('shut')});
 
 /* ---------- routing ---------- */
 const VIEWS=['home','log','trips','list','edit','txns','clients','reports','settings'];
@@ -1379,6 +1407,7 @@ function renderLog(){
   $('ratenow').textContent=s;
   $('locs').innerHTML=S.locs.map(l=>`<button class="loc" data-id="${esc(l.id)}"><b>${esc(l.name)}</b><span>${mi(l.miles)} mi round trip · ${usd(r2((+l.miles||0)*r))}</span></button>`).join('');
   $('noloc').classList.toggle('hidden',!(loaded&&!S.locs.length));
+  const te=$('tedit');if(!te.classList.contains('hidden')&&!te.contains(document.activeElement))paintEdit();
   $('connect').classList.toggle('hidden',Sync.connected);
   const all=sortedTrips();
   $('recent').innerHTML=all.length?all.slice(0,5).map(tripRow).join(''):'<p class="note">No trips yet. Tap a location above to log one.</p>';
@@ -1392,6 +1421,42 @@ $('locs').addEventListener('click',async e=>{
   try{await ref.set(t);$('nt').value='';toast('Logged '+l.name+' · '+fds(date)+' · '+usd(t.amount),()=>ref.delete())}catch(err){toast('Could not save. Try again.')}
 });
 $('d').addEventListener('change',renderLog);
+function paintEdit(){
+  $('tedit').innerHTML=(S.locs.map(l=>`<div class="lrow" data-id="${esc(l.id)}"><input data-k="name" value="${esc(l.name)}" aria-label="Place name"><input data-k="miles" inputmode="decimal" value="${esc(l.miles)}" aria-label="Round-trip miles"><button class="x" data-a="trm" aria-label="Remove ${esc(l.name)}">×</button></div>`).join('')||'<p class="note">No places yet.</p>')+
+  `<div class="lrow"><input id="en" placeholder="New place" aria-label="New place name"><input id="em" inputmode="decimal" placeholder="Miles" aria-label="Round-trip miles"><button class="x" id="eadd" aria-label="Add place">+</button></div><p class="note" style="margin:6px 0 0">Miles are for the round trip. Changes save as you go.</p>`;
+}
+$('v-log').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='tCustomBtn'){$('tcustom').classList.toggle('hidden');$('tedit').classList.add('hidden');if(!$('tcustom').classList.contains('hidden'))$('cn').focus()}
+  else if(b.id==='tEditBtn'){$('tedit').classList.toggle('hidden');$('tcustom').classList.add('hidden');if(!$('tedit').classList.contains('hidden'))paintEdit()}
+  else if(b.id==='cgo'){
+    const name=$('cn').value.trim(),miles=parseFloat($('cm').value);
+    if(!name||!(miles>0)){toast('Enter where and the round-trip miles');return}
+    const date=$('d').value||today(),rate=rateFor(date),ref=db.collection('trips').doc();
+    const t={date,locId:'',loc:name,miles,rate,amount:r2(miles*rate),notes:$('nt').value.trim(),invoiceId:null,created:Date.now()};
+    try{
+      if($('csave').checked){const order=S.locs.length?Math.max(...S.locs.map(l=>+l.order||0))+1:1;const lr=db.collection('locations').doc();await lr.set({name,miles,order});t.locId=lr.id}
+      await ref.set(t);$('cn').value='';$('cm').value='';$('nt').value='';$('csave').checked=false;$('tcustom').classList.add('hidden');
+      toast('Logged '+name+' · '+fds(date)+' · '+usd(t.amount),()=>ref.delete())
+    }catch(err){toast('Could not save. Try again.')}
+  }
+  else if(b.id==='eadd'){
+    const name=$('en').value.trim(),miles=parseFloat($('em').value);
+    if(!name||!(miles>0)){toast('Enter a name and its round-trip miles');return}
+    const order=S.locs.length?Math.max(...S.locs.map(l=>+l.order||0))+1:1;
+    try{await db.collection('locations').doc().set({name,miles,order});paintEdit();$('en').focus()}catch(err){toast('Could not save. Try again.')}
+  }
+  else if(b.dataset.a==='trm'){
+    const id=b.closest('.lrow').dataset.id,l=S.locs.find(x=>x.id===id);if(!l)return;const {id:_,...body}=l;
+    try{await db.doc('locations/'+id).delete();toast('Removed '+l.name+'. Past trips keep their miles.',()=>db.doc('locations/'+id).set(body));setTimeout(paintEdit,0)}catch(err){toast('Could not delete. Try again.')}
+  }
+});
+$('v-log').addEventListener('change',async e=>{
+  const inp=e.target.closest('#tedit [data-k]');if(!inp)return;
+  const id=inp.closest('.lrow').dataset.id,k=inp.dataset.k;let v=inp.value.trim();
+  if(k==='miles'){v=parseFloat(v);if(!(v>0)){toast('Miles must be more than 0');return}}else if(!v)return;
+  try{await db.doc('locations/'+id).update({[k]:v})}catch(err){toast('Could not save. Try again.')}
+});
 $('v-log').addEventListener('click',e=>{
   if(e.target.id==='go-setup'){go('settings');setTimeout(()=>$('ln')&&$('ln').focus(),0)}
   if(e.target.id==='go-sync'){go('settings');setTimeout(()=>{const h=$('h-sync');if(h)h.scrollIntoView()},0)}
