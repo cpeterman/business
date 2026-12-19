@@ -1,7 +1,7 @@
 /* Service worker: lets the app open with no signal.
    App files come from the cache; the page itself is checked online first so updates arrive.
    GitHub API calls (your data) are never cached. Bump VERSION when files change. */
-const VERSION = 'pl-6';
+const VERSION = 'bk-7';
 const FILES = ['./', './index.html', './store.js', './jspdf.umd.min.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

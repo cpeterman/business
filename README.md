@@ -1,22 +1,18 @@
 # Books
 
-Private bookkeeping app. The page asks for a passcode before anything loads.
+Private bookkeeping app: register, invoices, mileage and reports. Static files on GitHub Pages, with your data kept in a separate private repo.
 
-## Layout
+## How it works
 
-- `index.html` is the public sign-in page. The real app is stored inside it, encrypted.
-- `src/` holds the readable app. It is git-ignored and is not published.
-- `build.mjs` encrypts `src/index.html` into `index.html`.
+- The page contains no business data. Your business name, clients, invoices and transactions are entered in the app and stored on the device and in your private data repo.
+- To see your data on a device, open **Settings → Sync with GitHub** and enter your data repo and an access token. The token stays on that device.
+- Anyone who opens the page without a token sees an empty app.
 
 ## Update the app
 
-```
-node build.mjs
-```
-
-It asks for the passcode, writes `index.html`, and you commit and push that file. If `src/` is missing on a new computer, run `node build.mjs --decrypt` first to rebuild it from the published page.
+Edit `index.html` (and `store.js`, `sw.js`), bump `VERSION` in `sw.js`, then commit and push.
 
 ## Notes
 
-- Data is stored in a separate private repo and synced with an access token kept on each device. See Settings inside the app.
-- Use a long passcode. The encrypted page is public, so the passcode is the only protection.
+- The token can only read and write the data repo. If it leaks, delete it on GitHub and make a new one.
+- Reports summarize what you entered. They are not tax or legal advice.
