@@ -307,6 +307,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
   .ph{margin-bottom:14px}.ph p{display:none}
   #v-log .ph p{display:block}
 }
+
+/* phone invoice editor */
+@media(max-width:860px){
+  #v-edit .sheetwrap{display:none}
+  #v-edit .hnum,#v-edit .hmob{display:none}
+  #v-edit.showm .hnum,#v-edit.showm .hmob{display:block}
+  #v-edit.showm button.hmob{display:inline-flex}
+  #v-edit .panel{padding:16px}
+  #v-edit .panel h2{font-size:22px!important}
+  #v-edit .sec{margin-top:16px}
+  #v-edit .sec.grid{grid-template-columns:1fr 1fr}
+  .item,.ihead{grid-template-columns:minmax(0,1fr) 52px 84px 30px;gap:6px}
+  #v-edit .sec.row{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--panel);padding:10px 0;margin-bottom:-6px;z-index:5}
+  #v-edit .note{display:none}
+}
 </style>
 </head>
 <body>
@@ -576,13 +591,13 @@ function renderEdit(){
   if(!draft){go('list');return}
   const d=draft;
   $('v-edit').innerHTML=`
-  <div class="row" style="margin-bottom:16px"><button class="link" id="back">← All invoices</button><span class="sp"></span><span class="saved" id="saved">${d._new?'Not saved yet':'Saved'}</span></div>
+  <div class="row" style="margin-bottom:16px"><button class="link" id="back">← All invoices</button><span class="sp"></span><button class="moreb" id="edMore">More</button><span class="saved" id="saved">${d._new?'Not saved yet':'Saved'}</span></div>
   <div class="editor">
     <div class="panel">
       <div class="row"><h2 style="font-size:28px">Invoice #<span id="numH">${esc(d.num)}</span></h2></div>
       <div class="sec"><label>Status</label><div class="row"><div class="status" id="status">${['draft','sent'].map(s=>`<button data-s="${s}" aria-pressed="${(d.status||'draft')===s}">${s==='draft'?'Draft':'Sent to client'}</button>`).join('')}</div><span id="stPill"></span></div></div>
       <div class="sec grid">
-        <div><label for="f-num">Invoice number</label><input id="f-num" value="${esc(d.num)}"></div>
+        <div class="hnum"><label for="f-num">Invoice number</label><input id="f-num" value="${esc(d.num)}"></div>
         <div><label for="f-issue">Date</label><input type="date" id="f-issue" value="${esc(d.issue)}"></div>
         <div><label for="f-due">Due date</label><input type="date" id="f-due" value="${esc(d.due)}"></div>
       </div>
@@ -599,19 +614,19 @@ function renderEdit(){
         <div class="items" id="items"></div>
         <div class="row" style="margin-top:10px"><button id="addItem">+ Add a line</button></div>
       </div>
-      <div class="sec grid">
+      <div class="sec grid hmob">
         <div><label for="f-tax">Tax %</label><input id="f-tax" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(d.tax)}"></div>
       </div>
-      <div class="sec"><label for="f-notes">Notes or payment instructions</label><textarea id="f-notes">${esc(d.notes)}</textarea></div>
+      <div class="sec hmob"><label for="f-notes">Notes or payment instructions</label><textarea id="f-notes">${esc(d.notes)}</textarea></div>
       <div class="sec"><h3>Payments received</h3><div id="pays"></div>
         <div class="grid" style="margin-top:10px"><div><label for="p-amt">Amount</label><input id="p-amt" type="number" step="0.01" inputmode="decimal"></div><div><label for="p-date">Date received</label><input id="p-date" type="date" value="${today()}"></div><div><label for="p-method">Method</label><select id="p-method">${METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label for="p-acct">Deposited to</label><select id="p-acct">${(accts().length?accts():[{id:DEFAULT_ACCT,name:'Checking'}]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div></div>
         <div class="row" style="margin-top:10px"><button class="dark" id="recPay">Record payment</button></div></div>
       <div class="sec row">
         <button class="pri" id="save">Save</button>
         <button class="dark" id="pdf">Save PDF</button>
-        <button id="copy">Copy as text</button>
+        <button class="hmob" id="copy">Copy as text</button>
         <span class="sp"></span>
-        <button id="dup">Duplicate</button>
+        <button class="hmob" id="dup">Duplicate</button>
         <button class="warn" id="del">Delete</button>
       </div>
       <p class="note">Changes save on their own a moment after you type.</p>
@@ -619,7 +634,9 @@ function renderEdit(){
     <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
   </div>`;
   renderItems();renderSheet();renderPays();
+  $('v-edit').classList.remove('showm');
 }
+$('v-edit').addEventListener('click',e=>{if(e.target.id==='edMore')$('v-edit').classList.toggle('showm')});
 function renderPays(){
   if(!$('pays')||!draft)return;
   const ps=paysOf(draft.id),bal=calc(draft).total-ps.reduce((a,t)=>a+(+t.amount||0),0),st=stateOf(draft);
