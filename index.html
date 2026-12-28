@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Books</title>
 <meta name="description" content="Log work trips, bill them at the mileage rate, make invoices, track payments and expenses.">
-<meta name="theme-color" content="#0b1f4b">
+<meta name="theme-color" content="#12263d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -349,6 +349,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
   #v-log .locs{align-items:start}
   .trip .tp{font-size:11px;padding:0 7px;margin-top:1px}
 }
+
+/* Monarch-style colour theme */
+:root{--bg:light-dark(#f8f4ef,#0c1826);--panel:light-dark(#fff,#13253a);--ink:light-dark(#152c47,#eef1f5);--mute:light-dark(#66717f,#9fb0c3);--line:light-dark(#ece4db,#243a55);--soft:light-dark(#fbf1ea,#1a2f48);--brand:#ee5f20;--band:#ee5f20;--acc:light-dark(#d63b52,#ff8091);--ok:light-dark(#0c8a67,#45d3a3);--navy:#12263d}
+aside{background:var(--navy);color:#fff;border-right:0}
+aside .brand span,aside .side-foot{color:#a9b9cd}
+aside nav button{color:#c6d2e3}
+aside nav button:hover:not(.pri){background:rgb(255 255 255/.08);color:#fff}
+aside nav button[aria-current=true]{background:var(--brand);color:#fff}
+.logo{background:linear-gradient(135deg,#ff8a3d,#e8436e)}
+.ph h2{color:var(--ink)}
+.chart .col i,.bar i{background:#17a681}
+.chart .col i+i{background:var(--brand)!important}
+.kpis4 .card{border:0;border-top:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,var(--panel))}
+.kpis4 .card:nth-child(1){--c:#e8436e}
+.kpis4 .card:nth-child(2){--c:#17a681}
+.kpis4 .card:nth-child(3){--c:#f0a21b}
+.kpis4 .card:nth-child(4){--c:#1497a8}
+.kpis4 .card:nth-child(5){--c:#3f7fe0}
+.kpis4 .card:nth-child(6){--c:#8a5cf0}
+.kpis4 .card .k i{background:var(--c)!important}
+.loc{border-left:4px solid var(--c,var(--brand));background:color-mix(in srgb,var(--c,var(--brand)) 9%,var(--panel))}
+.loc:nth-child(4n+2){--c:#17a681}.loc:nth-child(4n+3){--c:#3f7fe0}.loc:nth-child(4n){--c:#8a5cf0}
+.acct[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 10%,var(--panel))}
+.trip .am,.inv .amt{color:var(--ink)}
+.trip .dt{color:var(--brand);font-weight:600}
+@media(max-width:860px){aside{background:transparent;color:var(--ink)}aside .brand span{color:var(--mute)}#tabbar button[aria-current=true]{background:color-mix(in srgb,var(--brand) 14%,transparent)}}
 </style>
 </head>
 <body>
