@@ -355,8 +355,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 aside{background:var(--navy);color:#fff;border-right:0}
 aside .brand span,aside .side-foot{color:#a9b9cd}
 aside nav button{color:#c6d2e3}
-aside nav button:hover:not(.pri){background:rgb(255 255 255/.08);color:#fff}
+aside nav button:hover:not(.pri):not(.dark):not(.link):not(.warn){background:rgb(255 255 255/.12);color:#fff}
 aside nav button[aria-current=true]{background:var(--brand);color:#fff}
+aside nav button[aria-current=true]:hover:not(.pri):not(.dark):not(.link):not(.warn){background:var(--brand);color:#fff}
 .logo{background:linear-gradient(135deg,#ff8a3d,#e8436e)}
 .ph h2{color:var(--ink)}
 .chart .col i,.bar i{background:#17a681}
