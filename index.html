@@ -225,7 +225,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .filters input{flex:1 1 220px}.filters select{width:auto;flex:0 1 auto}
 .reg{padding:0;overflow:hidden}
-.rrow{display:grid;grid-template-columns:24px var(--w-date,100px) var(--w-party,minmax(0,1.5fr)) var(--w-cat,minmax(110px,1fr)) 112px 112px var(--w-bal,124px) 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.rrow{display:grid;grid-template-columns:24px var(--w-date,100px) var(--w-party,minmax(180px,1.5fr)) var(--w-cat,minmax(110px,1fr)) 112px 112px var(--w-bal,124px) 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
 .rrow:last-child{border-bottom:0}
 .rrow.hd{cursor:default;background:var(--soft);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:9px 18px}
 .rrow:not(.hd):hover{background:var(--soft)}
@@ -292,8 +292,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .moreb{display:none}
 @media(max-width:860px){
   .moreb{display:inline-flex}
-  #v-txns .xtra,#v-txns #txCsv,#v-txns #rgRec{display:none}
-  #v-txns.showx .xtra,#v-txns.showx #txCsv,#v-txns.showx #rgRec{display:inline-flex}
+  #v-txns .xtra,#v-txns #txCsv{display:none}
+  #v-txns.showx .xtra,#v-txns.showx #txCsv{display:inline-flex}
   #v-txns .ph p{display:none}
   .acct{min-width:0;padding:10px 14px}.acct.add{min-width:0}
   .filters select{display:none;flex:1 1 40%}.filters.open select{display:block}
@@ -391,11 +391,12 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
 .rz{position:absolute;top:-6px;bottom:-6px;right:-9px;width:12px;cursor:col-resize;touch-action:none}
 .rz::after{content:'';position:absolute;top:4px;bottom:4px;left:5px;width:2px;background:var(--mute);opacity:.35;border-radius:2px}
 .rz:hover::after{background:var(--brand);opacity:1}
-@media(min-width:861px){.reg{overflow-x:auto}.reg .rrow{min-width:min-content}}
+@media(min-width:761px){.reg{overflow-x:auto}.reg .rrow{min-width:min-content}}
 .reg.nobal{--w-bal:0px}
 @media(min-width:861px){.rrow .p small.hasm{display:block}.rrow .p small .sc{display:none}}
 .rrow.editing{background:var(--soft);box-shadow:inset 4px 0 0 var(--brand)}
 .reg #txForm{margin:0!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:inset 4px 0 0 var(--brand);background:var(--soft);scroll-margin-bottom:90px}
+.balrow{gap:8px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -929,14 +930,15 @@ function renderTxns(){
   <div class="accts"><button class="acct" data-acct="all" aria-pressed="${!one}"><span>All accounts</span><b>${esc(money(total))}</b></button>
     ${list.map(a=>`<button class="acct" data-acct="${esc(a.id)}" aria-pressed="${rg.acct===a.id}"><span>${esc(a.name)}</span><b>${esc(money(acctBalance(a.id)))}</b></button>`).join('')}
     <button class="acct add" id="goAccts"><span>+ Accounts</span></button></div>
-  ${recon?reconPanel():''}${imp?impPanel():''}${txEdit&&!rows.some(r=>r.id===txEdit.id)?txForm(txEdit):''}
+  ${list.length?`<div class="row balrow"><button id="rgBal">Fix balance</button><button id="rgRec">Reconcile</button></div>`:''}
+  ${balFix?balPanel():''}${recon?reconPanel():''}${imp?impPanel():''}${txEdit&&!rows.some(r=>r.id===txEdit.id)?txForm(txEdit):''}
   <div class="filters${rgf?' open':''}">
     <input id="rgQ" type="search" placeholder="Search" value="${esc(rg.q)}"><button class="moreb" id="rgFilt">Filters</button>
     <select id="rgYear" aria-label="Year"><option value="all">All years</option>${years.map(y=>`<option ${y===rg.year?'selected':''}>${esc(y)}</option>`).join('')}</select>
     <select id="rgCat" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===rg.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select id="rgStatus" aria-label="Show">${[['all','Everything'],['uncleared','Not cleared'],['unrec','Not reconciled'],['norcpt','Expenses without a receipt'],['uncat','Uncategorized']].map(([k,l])=>`<option value="${k}" ${rg.status===k?'selected':''}>${l}</option>`).join('')}</select>
     <select id="rgSortSel" class="msort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${rgSort.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select><button class="moreb" id="rgPick">${rgPick?'Done':'Select'}</button>
-    ${one?'<button id="rgRec">Reconcile</button>':''}<button id="txCsv">Export CSV</button></div>
+    <button id="txCsv">Export CSV</button></div>
   ${bulkBar(sel)}
   <div class="panel reg${rgPick?' picking':''}${one?'':' nobal'}">
     <div class="rrow hd"><span class="s"><input type="checkbox" class="clr" data-selall ${sel.length&&sel.length===shown.size?'checked':''} aria-label="Select all shown"></span>${sizeHead('date')}${sizeHead('party')}${sizeHead('cat','c')}${sortHead('out','r')}${sortHead('inn','r')}<span class="r b">${one?'Balance':''}</span><span></span></div>
@@ -954,6 +956,26 @@ function renderTxns(){
   if(focus){const e=$('rgQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)}
 }
 
+let balFix=null;   // id of the account whose balance is being corrected
+const pickAcct=()=>rg.acct!=='all'&&S.accts[rg.acct]?rg.acct:accts()[0]?.id;
+function balPanel(){
+  const a=S.accts[balFix];if(!a)return '';
+  return `<div class="panel" id="balForm" style="margin-bottom:16px"><h3 style="font-size:20px;margin-bottom:4px">Fix balance</h3>
+  <p class="note" style="margin-top:0">Fill in one of these. Use a minus sign for money owed.</p>
+  <div class="grid">${accts().length>1?`<div><label for="bf-acct">Account</label><select id="bf-acct">${accts().map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`:''}
+    <div><label for="bf-now">What your bank says now</label><input id="bf-now" type="number" step="0.01" inputmode="decimal" placeholder="${esc(acctBalance(a.id).toFixed(2))}"></div>
+    <div><label for="bf-open">Or beginning balance</label><input id="bf-open" type="number" step="0.01" inputmode="decimal" placeholder="${esc((+a.opening||0).toFixed(2))}"></div></div>
+  <p class="note">The beginning balance is what the account held before the first transaction here. Entering your bank balance works it out for you.</p>
+  <div class="row" style="margin-top:10px"><button class="pri" id="bf-save">Save</button><button class="link" id="bf-cancel">Cancel</button></div></div>`;
+}
+async function saveBal(){
+  const a=S.accts[balFix];if(!a)return;
+  const now=$('bf-now').value.trim(),open=$('bf-open').value.trim();
+  if(now===''&&open==='')return toast('Enter a balance');
+  const before={...a},opening=now!==''?r2c((+a.opening||0)+(+now-acctBalance(a.id))):r2c(+open);
+  balFix=null;await put({...a,opening});renderTxns();renderHead();
+  toast('Balance updated',async()=>{await put(before);renderTxns();renderHead()});
+}
 function txForm(t){
   const type=t.type||'expense',isX=type==='transfer',isP=type==='payment',isI=type==='income',list=accts();
   const acctOpts=(sel)=>(list.length?list:[{id:DEFAULT_ACCT,name:'Checking'}]).map(a=>`<option value="${esc(a.id)}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('');
@@ -1142,6 +1164,7 @@ $('v-txns').addEventListener('input',e=>{
 });
 $('v-txns').addEventListener('change',async e=>{
   const t=e.target,id=t.id;
+  if(id==='bf-acct'){balFix=t.value;return renderTxns()}
   if(id==='rgYear'){rg.year=t.value;return renderTxns()}
   if(id==='rgCat'){rg.cat=t.value;return renderTxns()}
   if(id==='rgStatus'){rg.status=t.value;return renderTxns()}
@@ -1186,7 +1209,10 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='rgImp'){if(!imp){const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv,text/plain';inp.onchange=async()=>{const f=inp.files[0];if(f)impStart(await f.text(),f.name)};inp.click()}return}
   if(b.id==='im-cancel'){imp=null;return renderTxns()}
   if(b.id==='im-go')return doImport();
-  if(b.id==='rgRec'){const d=today();recon={acct:rg.acct,date:d,bal:'',sel:new Set()};recon.sel=new Set(reconItems().filter(x=>x.cleared).map(x=>x.id));return renderTxns()}
+  if(b.id==='rgBal'){balFix=balFix?null:pickAcct();recon=null;renderTxns();$('bf-now')?.focus();return}
+  if(b.id==='bf-cancel'){balFix=null;return renderTxns()}
+  if(b.id==='bf-save')return saveBal();
+  if(b.id==='rgRec'){const d=today();balFix=null;rg.acct=pickAcct();recon={acct:rg.acct,date:d,bal:'',sel:new Set()};recon.sel=new Set(reconItems().filter(x=>x.cleared).map(x=>x.id));return renderTxns()}
   if(b.id==='rc-cancel'){recon=null;return renderTxns()}
   if(b.id==='rc-done')return finishRecon();
   if(b.dataset.tx){const x=S.txns[b.dataset.tx];if(!x)return;const same=txEdit?.id===x.id;txEdit=same?null:{...x};pendingReceipt=null;rmReceipt=false;renderTxns();$('txForm')?.scrollIntoView({block:'nearest'})}
