@@ -225,7 +225,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .filters input{flex:1 1 220px}.filters select{width:auto;flex:0 1 auto}
 .reg{padding:0;overflow:hidden}
-.rrow{display:grid;grid-template-columns:100px minmax(0,1.5fr) minmax(0,1fr) 112px 112px 124px 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.rrow{display:grid;grid-template-columns:24px 100px minmax(0,1.5fr) minmax(0,1fr) 112px 112px 124px 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
 .rrow:last-child{border-bottom:0}
 .rrow.hd{cursor:default;background:var(--soft);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:9px 18px}
 .rrow:not(.hd):hover{background:var(--soft)}
@@ -255,6 +255,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 
 @media(max-width:760px){
   .rrow{grid-template-columns:62px minmax(0,1fr) auto 30px;padding:12px 14px}
+  .rrow .s{display:none}.reg.picking .rrow{grid-template-columns:22px 56px minmax(0,1fr) auto 24px}.reg.picking .rrow .s{display:block}
   .rrow.hd{display:none}.rrow .c,.rrow .b{display:none}.rrow .p small{display:block}
   .rrow .r:empty{display:none}
   .arow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.arow .x{grid-column:1/-1}
@@ -376,6 +377,14 @@ aside nav button[aria-current=true]:hover:not(.pri):not(.dark):not(.link):not(.w
 .trip .am,.inv .amt{color:var(--ink)}
 .trip .dt{color:var(--brand);font-weight:600}
 @media(max-width:860px){.app{grid-template-rows:auto 1fr}main.wrap{width:100%}aside{background:transparent;color:var(--ink)}aside .brand span{color:var(--mute)}#tabbar button[aria-current=true]{background:color-mix(in srgb,var(--brand) 14%,transparent)}}
+
+.sh{background:none;border:0;padding:0;min-height:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-align:start;border-radius:4px;white-space:nowrap}
+.sh.r{text-align:end}
+button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color:var(--brand)}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;margin-bottom:12px;position:sticky;top:8px;z-index:6}
+.bulk select,.bulk input{width:auto;flex:1 1 160px}
+.filters .msort{display:none}
+@media(max-width:860px){.filters .msort{display:none}.filters.open .msort{display:block}.rrow .sh.c{display:none}}
 </style>
 </head>
 <body>
@@ -827,6 +836,35 @@ function ledger(){   // every money movement for the home feed: oldest first, in
 
 /* ----- register ----- */
 const rg={acct:'all',q:'',year:'all',cat:'all',status:'all'};let rgf=false,rgm=false;
+const rgSort={k:'date',dir:-1},rgSel=new Set();let rgPick=false,bulkCat='',bulkParty='';
+const SORTS={date:'Date',party:'Payee',cat:'Category',out:'Money out',inn:'Money in'};
+const canBulk=r=>r.type==='expense'||r.type==='income';
+function regSort(rows){   // rows arrive oldest first
+  const {k,dir}=rgSort;
+  if(k==='date')return dir>0?rows:rows.slice().reverse();
+  const num=k==='out'||k==='inn';
+  return rows.slice().reverse().sort((a,b)=>dir*(num?a[k]-b[k]:String(a[k]).localeCompare(String(b[k]),undefined,{sensitivity:'base'})));
+}
+const sortHead=(k,cls)=>`<button class="sh ${cls||''}" data-sort="${k}">${SORTS[k]}${rgSort.k===k?(rgSort.dir>0?' ▲':' ▼'):''}</button>`;
+function setSort(k){if(rgSort.k===k)rgSort.dir=-rgSort.dir;else{rgSort.k=k;rgSort.dir=k==='party'||k==='cat'?1:-1}}
+function bulkBar(sel){
+  if(!sel.length)return '';
+  const cats=[...new Set(sel.flatMap(r=>catList(r.type)))].sort();
+  return `<div class="panel bulk"><b>${sel.length} selected</b>
+    <button id="bkSame">Select same payee</button>
+    <select id="bkCat" aria-label="New category"><option value="">Category…</option>${cats.map(c=>`<option ${c===bulkCat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input id="bkParty" placeholder="Rename payee…" aria-label="New payee" value="${esc(bulkParty)}">
+    <button class="pri" id="bkApply">Apply</button><button class="link" id="bkClear">Clear</button></div>`;
+}
+async function bulkApply(){
+  if(!bulkCat&&!bulkParty.trim())return toast('Pick a category or type a payee first');
+  const before=[...rgSel].map(id=>S.txns[id]).filter(Boolean).map(t=>({...t}));
+  const patch={};if(bulkCat)patch.category=bulkCat;if(bulkParty.trim())patch.party=bulkParty.trim();
+  rgSel.clear();bulkCat='';bulkParty='';
+  for(const t of before)await put({...t,...patch});
+  renderTxns();
+  toast('Updated '+before.length+' transaction'+(before.length===1?'':'s'),async()=>{for(const t of before)await put(t);renderTxns()});
+}
 let txEdit=null,recon=null,imp=null,pendingReceipt=null,rmReceipt=false;
 function regRows(){
   const A=rg.acct,rows=[];
@@ -852,7 +890,10 @@ const pill=(c,l)=>`<span class="tag ${c}">${l}</span>`;
 function renderTxns(){
   const all=regRows(),years=[...new Set(all.map(x=>x.date.slice(0,4)).filter(Boolean))].sort().reverse();
   const cats=[...new Set(all.map(r=>r.cat))].sort();
-  const rows=regFilter(all).reverse();
+  const rows=regSort(regFilter(all));
+  const shown=new Set(rows.filter(canBulk).map(r=>r.id));
+  for(const id of rgSel)if(!shown.has(id))rgSel.delete(id);
+  const sel=rows.filter(r=>rgSel.has(r.id));
   const inn=rows.reduce((a,x)=>a+x.inn,0),out=rows.reduce((a,x)=>a+x.out,0);
   const focus=document.activeElement?.id==='rgQ';
   const list=accts(),total=r2c(list.reduce((a,x)=>a+acctBalance(x.id),0));
@@ -869,10 +910,13 @@ function renderTxns(){
     <select id="rgYear" aria-label="Year"><option value="all">All years</option>${years.map(y=>`<option ${y===rg.year?'selected':''}>${esc(y)}</option>`).join('')}</select>
     <select id="rgCat" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===rg.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select id="rgStatus" aria-label="Show">${[['all','Everything'],['uncleared','Not cleared'],['unrec','Not reconciled'],['norcpt','Expenses without a receipt'],['uncat','Uncategorized']].map(([k,l])=>`<option value="${k}" ${rg.status===k?'selected':''}>${l}</option>`).join('')}</select>
+    <select id="rgSortSel" class="msort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${rgSort.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select><button class="moreb" id="rgPick">${rgPick?'Done':'Select'}</button>
     ${one?'<button id="rgRec">Reconcile</button>':''}<button id="txCsv">Export CSV</button></div>
-  <div class="panel reg">
-    <div class="rrow hd"><span>Date</span><span>Payee</span><span class="c">Category</span><span class="r">Money out</span><span class="r">Money in</span><span class="r b">${one?'Balance':''}</span><span></span></div>
+  ${bulkBar(sel)}
+  <div class="panel reg${rgPick?' picking':''}">
+    <div class="rrow hd"><span class="s"><input type="checkbox" class="clr" data-selall ${sel.length&&sel.length===shown.size?'checked':''} aria-label="Select all shown"></span>${sortHead('date')}${sortHead('party')}${sortHead('cat','c')}${sortHead('out','r')}${sortHead('inn','r')}<span class="r b">${one?'Balance':''}</span><span></span></div>
     ${rows.length?rows.map(x=>{const t=x.t;return `<div class="rrow" data-tx="${esc(x.id)}" tabindex="0" role="button">
+      <span class="s">${canBulk(x)?`<input type="checkbox" class="clr" data-sel="${esc(x.id)}" ${rgSel.has(x.id)?'checked':''} aria-label="Select">`:''}</span>
       <span class="d">${esc(fmtDate(x.date))}</span>
       <span class="p"><b>${esc(x.party||(x.type==='expense'?'Expense':'Income'))}</b><small>${esc(x.cat)}${x.memo?' · '+esc(x.memo):''}</small></span>
       <span class="c">${esc(x.cat)}</span>
@@ -1051,6 +1095,7 @@ async function doImport(){
 /* ----- register events ----- */
 $('v-txns').addEventListener('input',e=>{
   if(e.target.id==='rgQ'){rg.q=e.target.value;renderTxns()}
+  if(e.target.id==='bkParty')bulkParty=e.target.value;
   if(e.target.id==='rc-bal'&&recon){recon.bal=e.target.value;const f=document.activeElement;renderTxns();const n=$('rc-bal');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
 });
 $('v-txns').addEventListener('change',async e=>{
@@ -1058,6 +1103,10 @@ $('v-txns').addEventListener('change',async e=>{
   if(id==='rgYear'){rg.year=t.value;return renderTxns()}
   if(id==='rgCat'){rg.cat=t.value;return renderTxns()}
   if(id==='rgStatus'){rg.status=t.value;return renderTxns()}
+  if(t.dataset.sel){t.checked?rgSel.add(t.dataset.sel):rgSel.delete(t.dataset.sel);return renderTxns()}
+  if(t.hasAttribute('data-selall')){rgSel.clear();if(t.checked)for(const r of regFilter(regRows()))if(canBulk(r))rgSel.add(r.id);return renderTxns()}
+  if(id==='rgSortSel'){rgSort.k=t.value;rgSort.dir=t.value==='party'||t.value==='cat'?1:-1;return renderTxns()}
+  if(id==='bkCat'){bulkCat=t.value;return}
   if(t.dataset.clr){const x=S.txns[t.dataset.clr];if(x)await put({...x,cleared:t.checked});return renderTxns()}
   if(t.dataset.rc&&recon){t.checked?recon.sel.add(t.dataset.rc):recon.sel.delete(t.dataset.rc);return renderTxns()}
   if(id==='rc-date'&&recon){recon.date=t.value;recon.sel=new Set([...reconItems().filter(x=>x.cleared).map(x=>x.id)]);return renderTxns()}
@@ -1068,7 +1117,7 @@ $('v-txns').addEventListener('change',async e=>{
   if(id==='im-file'&&t.files[0]){const f=t.files[0];impStart(await f.text(),f.name);t.value=''}
 });
 $('v-txns').addEventListener('click',async e=>{
-  const b=e.target.closest('button,.rrow[data-tx],.acct');if(!b||e.target.closest('input'))return;
+  const b=e.target.closest('button,.rrow[data-tx],.acct');if(!b||e.target.closest('input,.s'))return;
   if(b.dataset.acct){rg.acct=b.dataset.acct;recon=null;return renderTxns()}
   if(b.id==='goAccts')return go('settings');
   if(b.id==='addExp'||b.id==='addInc'){txEdit={type:b.id==='addExp'?'expense':'income',accountId:rg.acct!=='all'?rg.acct:undefined};pendingReceipt=null;rmReceipt=false;renderTxns();$('x-amt').focus();return}
@@ -1080,6 +1129,14 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='x-view')return showReceipt(txEdit.receipt.path);
   if(b.id==='x-rm'){rmReceipt=true;const keep=readForm();txEdit={...txEdit,...keep,invoiceLink:undefined};return renderTxns()}
   if(b.id==='x-open'){const id=txEdit.invoiceId;txEdit=null;return openInvoice(id)}
+  if(rgPick&&b.dataset.tx){const box=b.querySelector('[data-sel]');if(box){box.checked?rgSel.delete(b.dataset.tx):rgSel.add(b.dataset.tx);renderTxns()}return}
+  if(b.dataset.sort){setSort(b.dataset.sort);return renderTxns()}
+  if(b.id==='rgPick'){rgPick=!rgPick;if(!rgPick)rgSel.clear();return renderTxns()}
+  if(b.id==='bkClear'){rgSel.clear();bulkCat='';bulkParty='';return renderTxns()}
+  if(b.id==='bkApply')return bulkApply();
+  if(b.id==='bkSame'){
+    const rows=regFilter(regRows()).filter(canBulk),names=new Set(rows.filter(r=>rgSel.has(r.id)).map(r=>r.party.trim().toLowerCase()));
+    for(const r of rows)if(names.has(r.party.trim().toLowerCase()))rgSel.add(r.id);return renderTxns()}
   if(b.id==='rgMore'){rgm=!rgm;$('v-txns').classList.toggle('showx',rgm);return}
   if(b.id==='rgFilt'){rgf=!rgf;b.parentElement.classList.toggle('open',rgf);return}
   if(b.id==='txCsv')return saveFile(`Register-${today()}.csv`,new Blob([txCSV()],{type:'text/csv'}),'Register exported');
