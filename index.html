@@ -868,7 +868,16 @@ function bulkBar(sel){
     <button id="bkSame">Select same payee</button>
     <select id="bkCat" aria-label="New category"><option value="">Category…</option>${cats.map(c=>`<option ${c===bulkCat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <input id="bkParty" placeholder="Rename payee…" aria-label="New payee" value="${esc(bulkParty)}">
-    <button class="pri" id="bkApply">Apply</button><button class="link" id="bkClear">Clear</button></div>`;
+    <button class="pri" id="bkApply">Apply</button><button class="warn" id="bkDel">Delete</button><button class="link" id="bkClear">Clear</button></div>`;
+}
+async function bulkDelete(){
+  const before=[...rgSel].map(id=>S.txns[id]).filter(Boolean).map(t=>({...t}));if(!before.length)return;
+  const n=before.length+' transaction'+(before.length===1?'':'s');
+  if(!confirm('Delete '+n+'?'))return;
+  rgSel.clear();
+  for(const t of before)await db.doc('txn/'+t.id).delete();
+  renderTxns();
+  toast('Deleted '+n,async()=>{for(const t of before)await put(t);renderTxns()});
 }
 async function bulkApply(){
   if(!bulkCat&&!bulkParty.trim())return toast('Pick a category or type a payee first');
@@ -1165,6 +1174,7 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='rgPick'){rgPick=!rgPick;if(!rgPick)rgSel.clear();return renderTxns()}
   if(b.id==='bkClear'){rgSel.clear();bulkCat='';bulkParty='';return renderTxns()}
   if(b.id==='bkApply')return bulkApply();
+  if(b.id==='bkDel')return bulkDelete();
   if(b.id==='bkSame'){
     const rows=regFilter(regRows()).filter(canBulk),names=new Set(rows.filter(r=>rgSel.has(r.id)).map(r=>r.party.trim().toLowerCase()));
     for(const r of rows)if(names.has(r.party.trim().toLowerCase()))rgSel.add(r.id);return renderTxns()}
