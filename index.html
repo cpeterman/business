@@ -225,12 +225,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .filters input{flex:1 1 220px}.filters select{width:auto;flex:0 1 auto}
 .reg{padding:0;overflow:hidden}
-.rrow{display:grid;grid-template-columns:24px 100px minmax(0,1.5fr) minmax(0,1fr) 112px 112px 124px 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.rrow{display:grid;grid-template-columns:24px var(--w-date,100px) var(--w-party,minmax(0,1.5fr)) var(--w-cat,minmax(110px,1fr)) 112px 112px var(--w-bal,124px) 56px;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer}
 .rrow:last-child{border-bottom:0}
 .rrow.hd{cursor:default;background:var(--soft);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:9px 18px}
 .rrow:not(.hd):hover{background:var(--soft)}
 .rrow .p{display:flex;flex-direction:column}.rrow .p small{display:none;color:var(--mute);font-size:13px;font-weight:400}
-.rrow .p b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .p{min-width:0}.rrow .p b{font-weight:600;overflow-wrap:anywhere}
 .rrow .d,.rrow .c{color:var(--mute);font-size:14px}
 .rrow .r{text-align:end;font-variant-numeric:tabular-nums}
 .rrow .out,.recitem .out{color:var(--acc)}.rrow .inn,.recitem .inn{color:var(--ok)}
@@ -385,6 +385,14 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
 .bulk select,.bulk input{width:auto;flex:1 1 160px}
 .filters .msort{display:none}
 @media(max-width:860px){.filters .msort{display:none}.filters.open .msort{display:block}.rrow .sh.c{display:none}}
+
+.hc{position:relative;display:flex;min-width:0}
+.hc .sh{flex:1;overflow:hidden;text-overflow:ellipsis}
+.rz{position:absolute;top:-6px;bottom:-6px;right:-9px;width:12px;cursor:col-resize;touch-action:none}
+.rz::after{content:'';position:absolute;top:4px;bottom:4px;left:5px;width:2px;background:var(--mute);opacity:.35;border-radius:2px}
+.rz:hover::after{background:var(--brand);opacity:1}
+@media(min-width:861px){.reg{overflow-x:auto}.reg .rrow{min-width:min-content}}
+.reg.nobal{--w-bal:0px}
 </style>
 </head>
 <body>
@@ -846,6 +854,11 @@ function regSort(rows){   // rows arrive oldest first
   return rows.slice().reverse().sort((a,b)=>dir*(num?a[k]-b[k]:String(a[k]).localeCompare(String(b[k]),undefined,{sensitivity:'base'})));
 }
 const sortHead=(k,cls)=>`<button class="sh ${cls||''}" data-sort="${k}">${SORTS[k]}${rgSort.k===k?(rgSort.dir>0?' ▲':' ▼'):''}</button>`;
+const sizeHead=(k,cls)=>`<span class="hc ${cls||''}">${sortHead(k)}<i class="rz" data-col="${k}" title="Drag to resize. Double-click to reset."></i></span>`;
+/* column widths are remembered on this device */
+let colW={};try{colW=JSON.parse(localStorage.getItem('rg-cols'))||{}}catch(e){}
+function applyCols(){for(const k of ['date','party','cat'])colW[k]?$('v-txns').style.setProperty('--w-'+k,colW[k]+'px'):$('v-txns').style.removeProperty('--w-'+k)}
+const saveCols=()=>{try{localStorage.setItem('rg-cols',JSON.stringify(colW))}catch(e){}};
 function setSort(k){if(rgSort.k===k)rgSort.dir=-rgSort.dir;else{rgSort.k=k;rgSort.dir=k==='party'||k==='cat'?1:-1}}
 function bulkBar(sel){
   if(!sel.length)return '';
@@ -913,8 +926,8 @@ function renderTxns(){
     <select id="rgSortSel" class="msort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${rgSort.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select><button class="moreb" id="rgPick">${rgPick?'Done':'Select'}</button>
     ${one?'<button id="rgRec">Reconcile</button>':''}<button id="txCsv">Export CSV</button></div>
   ${bulkBar(sel)}
-  <div class="panel reg${rgPick?' picking':''}">
-    <div class="rrow hd"><span class="s"><input type="checkbox" class="clr" data-selall ${sel.length&&sel.length===shown.size?'checked':''} aria-label="Select all shown"></span>${sortHead('date')}${sortHead('party')}${sortHead('cat','c')}${sortHead('out','r')}${sortHead('inn','r')}<span class="r b">${one?'Balance':''}</span><span></span></div>
+  <div class="panel reg${rgPick?' picking':''}${one?'':' nobal'}">
+    <div class="rrow hd"><span class="s"><input type="checkbox" class="clr" data-selall ${sel.length&&sel.length===shown.size?'checked':''} aria-label="Select all shown"></span>${sizeHead('date')}${sizeHead('party')}${sizeHead('cat','c')}${sortHead('out','r')}${sortHead('inn','r')}<span class="r b">${one?'Balance':''}</span><span></span></div>
     ${rows.length?rows.map(x=>{const t=x.t;return `<div class="rrow" data-tx="${esc(x.id)}" tabindex="0" role="button">
       <span class="s">${canBulk(x)?`<input type="checkbox" class="clr" data-sel="${esc(x.id)}" ${rgSel.has(x.id)?'checked':''} aria-label="Select">`:''}</span>
       <span class="d">${esc(fmtDate(x.date))}</span>
@@ -1093,6 +1106,15 @@ async function doImport(){
 }
 
 /* ----- register events ----- */
+applyCols();
+$('v-txns').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.rz');if(!h)return;e.preventDefault();
+  const k=h.dataset.col,x=e.clientX,w=h.parentElement.getBoundingClientRect().width;
+  const move=ev=>{colW[k]=Math.round(Math.min(800,Math.max(60,w+ev.clientX-x)));applyCols()};
+  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);saveCols()};
+  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+$('v-txns').addEventListener('dblclick',e=>{const h=e.target.closest('.rz');if(h){delete colW[h.dataset.col];applyCols();saveCols()}});
 $('v-txns').addEventListener('input',e=>{
   if(e.target.id==='rgQ'){rg.q=e.target.value;renderTxns()}
   if(e.target.id==='bkParty')bulkParty=e.target.value;
