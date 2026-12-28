@@ -579,7 +579,7 @@ async function saveFile(name,blob,msg){
 function renderHead(){
   $('bizTitle').textContent=S.biz.name||'Books';
   $('bizSub').textContent=S.biz.name?'Invoicing and books':'Bookkeeping';
-  $('logo').textContent=(S.biz.name||'$').trim().charAt(0).toUpperCase()||'$';
+  $('logo').textContent='$';
   paintSync(Sync);
   for(const b of document.querySelectorAll('#nav button,#tabbar button[data-v],#more button[data-v]'))b.setAttribute('aria-current',String(b.dataset.v===(view==='edit'?'list':view)));
   const mb=$('tabMore');if(mb)mb.setAttribute('aria-current',String(!['home','log','txns','list','edit'].includes(view)));
