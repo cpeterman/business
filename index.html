@@ -394,6 +394,8 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
 @media(min-width:861px){.reg{overflow-x:auto}.reg .rrow{min-width:min-content}}
 .reg.nobal{--w-bal:0px}
 @media(min-width:861px){.rrow .p small.hasm{display:block}.rrow .p small .sc{display:none}}
+.rrow.editing{background:var(--soft);box-shadow:inset 4px 0 0 var(--brand)}
+.reg #txForm{margin:0!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:inset 4px 0 0 var(--brand);background:var(--soft);scroll-margin-bottom:90px}
 </style>
 </head>
 <body>
@@ -927,7 +929,7 @@ function renderTxns(){
   <div class="accts"><button class="acct" data-acct="all" aria-pressed="${!one}"><span>All accounts</span><b>${esc(money(total))}</b></button>
     ${list.map(a=>`<button class="acct" data-acct="${esc(a.id)}" aria-pressed="${rg.acct===a.id}"><span>${esc(a.name)}</span><b>${esc(money(acctBalance(a.id)))}</b></button>`).join('')}
     <button class="acct add" id="goAccts"><span>+ Accounts</span></button></div>
-  ${recon?reconPanel():''}${imp?impPanel():''}${txEdit?txForm(txEdit):''}
+  ${recon?reconPanel():''}${imp?impPanel():''}${txEdit&&!rows.some(r=>r.id===txEdit.id)?txForm(txEdit):''}
   <div class="filters${rgf?' open':''}">
     <input id="rgQ" type="search" placeholder="Search" value="${esc(rg.q)}"><button class="moreb" id="rgFilt">Filters</button>
     <select id="rgYear" aria-label="Year"><option value="all">All years</option>${years.map(y=>`<option ${y===rg.year?'selected':''}>${esc(y)}</option>`).join('')}</select>
@@ -938,7 +940,7 @@ function renderTxns(){
   ${bulkBar(sel)}
   <div class="panel reg${rgPick?' picking':''}${one?'':' nobal'}">
     <div class="rrow hd"><span class="s"><input type="checkbox" class="clr" data-selall ${sel.length&&sel.length===shown.size?'checked':''} aria-label="Select all shown"></span>${sizeHead('date')}${sizeHead('party')}${sizeHead('cat','c')}${sortHead('out','r')}${sortHead('inn','r')}<span class="r b">${one?'Balance':''}</span><span></span></div>
-    ${rows.length?rows.map(x=>{const t=x.t;return `<div class="rrow" data-tx="${esc(x.id)}" tabindex="0" role="button">
+    ${rows.length?rows.map(x=>{const t=x.t;return `<div class="rrow${txEdit?.id===x.id?' editing':''}" data-tx="${esc(x.id)}" tabindex="0" role="button">
       <span class="s">${canBulk(x)?`<input type="checkbox" class="clr" data-sel="${esc(x.id)}" ${rgSel.has(x.id)?'checked':''} aria-label="Select">`:''}</span>
       <span class="d">${esc(fmtDate(x.date))}</span>
       <span class="p"><b>${esc(x.party||(x.type==='expense'?'Expense':'Income'))}</b><small class="${x.memo?'hasm':''}"><span class="sc">${esc(x.cat)}${x.memo?' · ':''}</span>${esc(x.memo)}</small></span>
@@ -946,7 +948,7 @@ function renderTxns(){
       <span class="r out">${x.type==='transfer'?(one?'':'<span class="mute">'+esc(money(x.m))+'</span>'):x.out?esc(money(x.out)):''}</span>
       <span class="r inn">${x.inn?esc(money(x.inn)):''}</span>
       <span class="r b">${x.bal!=null?esc(money(x.bal)):''}</span>
-      <span class="k">${t.receipt?'<span class="ico" title="Has a receipt">📎</span>':''}${one?`<input type="checkbox" class="clr" data-clr="${esc(x.id)}" ${t.cleared?'checked':''} ${t.reconciledOn?'disabled':''} aria-label="Cleared">`:(t.reconciledOn?'<span class="ico" title="Reconciled">✓</span>':'')}</span></div>`}).join(''):`<p class="note" style="padding:24px">${none?'Nothing here yet. Add an expense or income, record a payment on an invoice, or import a bank CSV.':'No transactions match.'}</p>`}
+      <span class="k">${t.receipt?'<span class="ico" title="Has a receipt">📎</span>':''}${one?`<input type="checkbox" class="clr" data-clr="${esc(x.id)}" ${t.cleared?'checked':''} ${t.reconciledOn?'disabled':''} aria-label="Cleared">`:(t.reconciledOn?'<span class="ico" title="Reconciled">✓</span>':'')}</span></div>${txEdit?.id===x.id?txForm(txEdit):''}`}).join(''):`<p class="note" style="padding:24px">${none?'Nothing here yet. Add an expense or income, record a payment on an invoice, or import a bank CSV.':'No transactions match.'}</p>`}
   </div>
   <p class="note">Showing ${rows.length} transaction${rows.length===1?'':'s'}: ${esc(money(inn))} in, ${esc(money(out))} out, ${esc(money(inn-out))} net. Tap a row to edit it${one?'; tick the box when it shows on your bank statement':''}.</p>`;
   if(focus){const e=$('rgQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)}
@@ -1187,7 +1189,7 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='rgRec'){const d=today();recon={acct:rg.acct,date:d,bal:'',sel:new Set()};recon.sel=new Set(reconItems().filter(x=>x.cleared).map(x=>x.id));return renderTxns()}
   if(b.id==='rc-cancel'){recon=null;return renderTxns()}
   if(b.id==='rc-done')return finishRecon();
-  if(b.dataset.tx){const x=S.txns[b.dataset.tx];if(!x)return;txEdit={...x};pendingReceipt=null;rmReceipt=false;renderTxns();window.scrollTo(0,0)}
+  if(b.dataset.tx){const x=S.txns[b.dataset.tx];if(!x)return;const same=txEdit?.id===x.id;txEdit=same?null:{...x};pendingReceipt=null;rmReceipt=false;renderTxns();$('txForm')?.scrollIntoView({block:'nearest'})}
 });
 $('v-txns').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.rrow[data-tx]')){e.preventDefault();e.target.click()}});
 function txCSV(){
