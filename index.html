@@ -597,7 +597,7 @@ function renderHome(){
     <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="font-size:19px">Waiting to be paid</h3><span class="sp"></span><button class="link" data-go="list">All invoices</button></div>
       ${open.length?`<div class="feed">${open.slice(0,6).map(i=>{const st=stateOf(i);return `<button data-open="${esc(i.id)}"><span class="ic">#</span><span><b>${esc(i.to?.name||'No client')}</b><small>Invoice #${esc(i.num)} · due ${esc(fmtDate(i.due))} · <span class="pill ${st}" style="padding:0 8px">${LBL[st]}</span></small></span><span class="amt">${esc(money(balOf(i)))}</span></button>`}).join('')}</div>`:'<p class="note">Nothing outstanding. Nice.</p>'}</div>
     <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="font-size:19px">Recent activity</h3><span class="sp"></span><button class="link" data-go="txns">Register</button></div>
-      ${recent.length?`<div class="feed">${recent.map(x=>`<button data-act="${esc(x.id)}" data-kind="${x.type}"><span class="ic" style="color:${icon[x.type][1]}">${icon[x.type][0]}</span><span><b>${esc(x.party||TYPES[x.type])}</b><small>${TYPES[x.type]} · ${esc(fmtDate(x.date))}</small></span><span class="amt" style="color:${x.out?'var(--acc)':x.inn?'var(--ok)':'var(--mute)'}">${x.inn?'+'+esc(money(x.inn)):x.out?'−'+esc(money(x.out)):esc(money(calc(x.ref).total))}</span></button>`).join('')}</div>`:'<p class="note">Your invoices, payments and expenses will show up here.</p>'}</div>
+      ${recent.length?`<div class="feed">${recent.map(x=>`<button data-act="${esc(x.id)}" data-kind="${x.type}"><span class="ic" style="color:${icon[x.type][1]}">${icon[x.type][0]}</span><span><b>${esc(x.party||TYPES[x.type])}</b><small>${TYPES[x.type]} · ${esc(fmtDate(x.date))}</small></span><span class="amt" style="color:${x.out?'var(--acc)':x.inn?'var(--ok)':'var(--mute)'}">${x.inn?'+'+esc(money(x.inn)):x.out?(x.out<0?'+':'−')+esc(money(Math.abs(x.out))):esc(money(calc(x.ref).total))}</span></button>`).join('')}</div>`:'<p class="note">Your invoices, payments and expenses will show up here.</p>'}</div>
   </div>`;
 }
 $('v-home').addEventListener('click',e=>{
@@ -928,7 +928,7 @@ async function squeezeImage(file){
 }
 async function saveTx(){
   const f=readForm(),base=txEdit,type=f.invoiceLink?'payment':(base.type||'expense');
-  if(f.amount<=0){$('x-amt').focus();return toast('Enter an amount')}
+  if(!f.amount||(f.amount<0&&type!=='expense')){$('x-amt').focus();return toast('Enter an amount')}
   const t={...base,...f,type,kind:'txn',id:base.id||uid('txn'),created:base.created||Date.now()};
   delete t.invoiceLink;
   if(type==='payment'&&f.invoiceLink){t.invoiceId=f.invoiceLink;t.party=S.invoices[f.invoiceLink]?.to?.name||t.party||'';delete t.category}
@@ -1006,7 +1006,7 @@ function ruleFor(text,type){
 function impStart(text,name){
   const rows=parseCSV(text);if(rows.length<2)return toast('That file has no rows to import');
   const head=rows[0].map(h=>h.trim()),idx=re=>{const i=head.findIndex(h=>re.test(h));return i<0?'':String(i)};
-  imp={name,rows:rows.slice(1),head,map:{date:idx(/date|posted/i),desc:idx(/desc|payee|merchant|memo|name|detail/i),amount:idx(/^amount$|^amt$/i),debit:idx(/debit|withdraw|paid out|money out/i),credit:idx(/credit|deposit|paid in|money in/i)},acct:rg.acct!=='all'?rg.acct:(accts()[0]?.id||DEFAULT_ACCT),flip:false};
+  imp={name,rows:rows.slice(1),head,map:{date:idx(/date|posted/i),desc:idx(/desc|payee|merchant|memo|name|detail/i),amount:idx(/^amount$|^amt$/i),cat:idx(/^category$/i),debit:idx(/debit|withdraw|paid out|money out/i),credit:idx(/credit|deposit|paid in|money in/i)},acct:rg.acct!=='all'?rg.acct:(accts()[0]?.id||DEFAULT_ACCT),flip:false};
   if(imp.map.amount===''&&imp.map.debit===''&&imp.map.credit==='')imp.map.amount=String(head.length-1);
   renderTxns();
 }
@@ -1021,8 +1021,10 @@ function impBuild(){
     if(!amt)continue;
     if(imp.flip)amt=-amt;
     const desc=String(g(r,'desc')).trim().replace(/\s+/g,' ');
-    const type=amt<0?'expense':'income',h=impHash(date,amt,desc),rule=ruleFor(desc,type);
-    out.push({date,desc,amt:Math.abs(amt),type,hash:h,dup:have.has(imp.acct+'|'+h),cat:rule?.category||'',party:rule?.party||desc});
+    const col=String(g(r,'cat')).trim(),known=EXP_CATS.find(c=>c.toLowerCase()===col.toLowerCase());
+    const refund=amt>0&&!!known;   // money back in an expense category lowers that expense
+    const type=amt<0||refund?'expense':'income',h=impHash(date,amt,desc),rule=ruleFor(desc,type);
+    out.push({date,desc,amt:refund?-Math.abs(amt):Math.abs(amt),type,hash:h,dup:have.has(imp.acct+'|'+h),cat:rule?.category||(type==='expense'?known||col:''),party:rule?.party||desc});
   }
   return out;
 }
@@ -1031,11 +1033,11 @@ function impPanel(){
   const items=impBuild(),fresh=items.filter(x=>!x.dup),dups=items.length-fresh.length;
   return `<div class="panel" style="margin-bottom:16px"><div class="row"><h3 style="font-size:20px">Import ${esc(imp.name)}</h3><span class="sp"></span><button class="link" id="im-cancel">Cancel</button></div>
   <p class="note" style="margin-top:4px">Match the columns, pick the account, then check the preview. Transactions already imported are skipped.</p>
-  <div class="grid">${sel('date','Date column')}${sel('desc','Description column')}${sel('amount','Amount column')}${sel('debit','Money out column')}${sel('credit','Money in column')}
+  <div class="grid">${sel('date','Date column')}${sel('desc','Description column')}${sel('amount','Amount column')}${sel('debit','Money out column')}${sel('credit','Money in column')}${sel('cat','Category column')}
   <div><label for="im-acct">Import into</label><select id="im-acct">${(accts().length?accts():[{id:DEFAULT_ACCT,name:'Checking'}]).map(a=>`<option value="${esc(a.id)}" ${a.id===imp.acct?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div></div>
   <label class="check"><input type="checkbox" id="im-flip" ${imp.flip?'checked':''}> Positive amounts are money going out (typical for credit card files)</label>
   <p class="note"><b>${fresh.length}</b> new${dups?`, <b>${dups}</b> already imported`:''}${fresh.filter(x=>!x.cat&&x.type==='expense').length?`, <b>${fresh.filter(x=>!x.cat&&x.type==='expense').length}</b> expenses with no rule match (they import as Uncategorized)`:''}.</p>
-  <div class="reclist">${items.slice(0,12).map(x=>`<div class="recitem ${x.dup?'dup':''}"><span>${esc(fmtDate(x.date))}</span><span class="p">${esc(x.desc)}${x.cat?` <small>→ ${esc(x.cat)}</small>`:''}</span><b class="${x.type==='expense'?'out':'inn'}">${x.type==='expense'?'−':'+'}${esc(money(x.amt))}</b></div>`).join('')||'<p class="note">No rows found with those columns. Check the date and amount columns.</p>'}</div>
+  <div class="reclist">${items.slice(0,12).map(x=>`<div class="recitem ${x.dup?'dup':''}"><span>${esc(fmtDate(x.date))}</span><span class="p">${esc(x.desc)}${x.cat?` <small>→ ${esc(x.cat)}</small>`:''}</span><b class="${x.type==='expense'&&x.amt>0?'out':'inn'}">${x.type==='expense'&&x.amt>0?'−':'+'}${esc(money(Math.abs(x.amt)))}</b></div>`).join('')||'<p class="note">No rows found with those columns. Check the date and amount columns.</p>'}</div>
   <div class="row" style="margin-top:12px"><button class="pri" id="im-go" ${fresh.length?'':'disabled'}>Import ${fresh.length} transaction${fresh.length===1?'':'s'}</button></div></div>`;
 }
 async function doImport(){
