@@ -405,11 +405,10 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
   <div class="brand"><div class="logo" id="logo">$</div><div><b id="bizTitle">Books</b><span id="bizSub">Bookkeeping</span></div></div>
   <nav id="nav">
     <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Log a trip</button>
-    <button data-v="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-4 4 3 6-7 4 3"/><path d="M3 21h18"/></svg>Trips</button>
     <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Invoices</button>
     <button data-v="txns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Register</button>
     <button data-v="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg>Clients</button>
+    <button data-v="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Trips</button>
     <button data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
     <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Settings</button>
   </nav>
@@ -421,7 +420,7 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
   <div id="banner" class="banner hidden"></div>
   <section id="v-home"></section>
   <section id="v-log" class="hidden">
-    <div class="ph"><div><h2>Log a trip</h2><p id="ratenow"></p></div></div>
+    <div class="ph"><div><h2>Trips</h2><p id="ratenow"></p></div></div>
     <div id="connect" class="banner hidden"><div class="row"><span>Connect your GitHub data file so everything syncs between your phone and computer.</span><span class="sp"></span><button class="dark" id="go-sync">Connect</button></div></div>
     <div class="grid dn"><div><label for="d">Trip date</label><input type="date" id="d"></div><div><label for="nt">Note (optional)</label><input id="nt" placeholder="Added to the next trip you tap"></div></div>
     <div class="row" style="gap:8px;margin:10px 0 0"><button id="tCustomBtn">Custom trip</button><button id="tEditBtn">Edit places</button></div>
@@ -429,10 +428,9 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
     <div id="tedit" class="panel hidden" style="margin-top:10px"></div>
     <div id="locs" class="locs"></div>
     <div id="noloc" class="panel hidden"><p style="margin:0 0 12px"><b>Add the places you drive to.</b> Give each one a name and its round-trip miles, then logging a trip is one tap.</p><button class="pri" id="go-setup">Add locations</button></div>
-    <h3 style="margin:22px 0 6px">Recent trips</h3><div id="recent"></div>
   </section>
   <section id="v-trips" class="hidden">
-    <div class="ph"><div><h2>Trips</h2><p id="tsum"></p></div></div>
+    <div style="margin:24px 0 10px"><h3 style="font-size:19px">All trips</h3><p id="tsum" class="note" style="margin:2px 0 0"></p></div>
     <details class="panel" style="margin-bottom:20px"><summary style="font-weight:700;font-size:18px;cursor:pointer">Invoice your trips</summary><div style="height:10px"></div>
       <div class="grid"><div><label for="if">Trips from</label><input type="date" id="if"></div><div><label for="it">Through</label><input type="date" id="it"></div><div><label for="ic">Bill to</label><select id="ic"></select></div><div><label for="in">Invoice number</label><input id="in" inputmode="numeric"></div></div>
       <div class="isum" id="isum"></div><button class="pri" id="icr" disabled>Create invoice</button></details>
@@ -448,8 +446,8 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
 </main>
 </div>
 </div>
-<div id="tabbar"><button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Trip</button><button data-v="txns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Register</button><button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Invoices</button><button id="tabMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button></div>
-<div class="ov hidden" id="more"><div class="mdl"><div class="morelist"><button data-v="trips">Trips</button><button data-v="clients">Clients</button><button data-v="reports">Reports</button><button data-v="settings">Settings</button></div></div></div>
+<div id="tabbar"><button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-v="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>Trips</button><button data-v="txns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Register</button><button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Invoices</button><button id="tabMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button></div>
+<div class="ov hidden" id="more"><div class="mdl"><div class="morelist"><button data-v="clients">Clients</button><button data-v="reports">Reports</button><button data-v="settings">Settings</button></div></div></div>
 <div class="ov hidden" id="ov-rcpt" style="align-items:center"><img id="rcptImg" alt="Receipt" style="max-width:100%;max-height:92vh;border-radius:10px"></div>
 <div class="ov hidden" id="ov-trip"><div class="mdl" role="dialog" aria-modal="true" aria-labelledby="et-h">
   <h2 id="et-h" style="font-size:26px">Edit trip</h2><p class="note" id="et-lock"></p>
@@ -582,7 +580,7 @@ function renderHead(){
   $('logo').textContent='$';
   paintSync(Sync);
   for(const b of document.querySelectorAll('#nav button,#tabbar button[data-v],#more button[data-v]'))b.setAttribute('aria-current',String(b.dataset.v===(view==='edit'?'list':view)));
-  const mb=$('tabMore');if(mb)mb.setAttribute('aria-current',String(!['home','log','txns','list','edit'].includes(view)));
+  const mb=$('tabMore');if(mb)mb.setAttribute('aria-current',String(!['home','trips','txns','list','edit'].includes(view)));
 }
 const EMPTY_ART=`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="10" width="68" height="90" rx="8" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><rect x="34" y="26" width="30" height="6" rx="3" fill="var(--band)" opacity=".8"/><rect x="34" y="44" width="44" height="4" rx="2" fill="var(--mute)" opacity=".4"/><rect x="34" y="54" width="44" height="4" rx="2" fill="var(--mute)" opacity=".4"/><rect x="34" y="64" width="30" height="4" rx="2" fill="var(--mute)" opacity=".4"/><rect x="54" y="80" width="24" height="6" rx="3" fill="var(--band)" opacity=".8"/><circle cx="90" cy="88" r="18" fill="var(--acc)"/><path d="M82 88h16M90 80v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
 const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
@@ -624,7 +622,7 @@ function renderHome(){
 $('v-home').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='hInv')return newInvoice();
-  if(t.id==='hLog')return go('log');
+  if(t.id==='hLog')return go('trips');
   if(t.id==='hExp'){txEdit={type:'expense'};return go('txns')}
   if(t.id==='goBiz')return go('settings');
   if(t.dataset.go)return go(t.dataset.go);
@@ -1461,13 +1459,12 @@ $('v-settings').addEventListener('click',e=>{const h=e.target.closest('#v-settin
 
 /* ---------- routing ---------- */
 const VIEWS=['home','log','trips','list','edit','txns','clients','reports','settings'];
-function go(v){view=v;if(v!=='edit'){try{history.replaceState(null,'','#'+v);sessionStorage.setItem('mv-view',v)}catch(e){}}render();window.scrollTo(0,0);hotSnap()}
+function go(v){if(v==='log')v='trips';view=v;if(v!=='edit'){try{history.replaceState(null,'','#'+v);sessionStorage.setItem('mv-view',v)}catch(e){}}render();window.scrollTo(0,0);hotSnap()}
 function render(){
   renderHead();
-  for(const v of VIEWS)$('v-'+v).classList.toggle('hidden',v!==view||!loaded);
+  for(const v of VIEWS)$('v-'+v).classList.toggle('hidden',(v==='log'?'trips':v)!==view||!loaded);   // the trip logger and list share one screen
   if(!loaded)return;
-  if(view==='log')renderLog();
-  else if(view==='trips')renderTrips();
+  if(view==='trips'){renderLog();renderTrips()}
   else if(view==='home')renderHome();
   else if(view==='list')renderList();
   else if(view==='edit'){if(!$('sheet')||$('v-edit').dataset.id!==draft?.id){renderEdit();$('v-edit').dataset.id=draft?.id||''}else{renderSheet()}}
@@ -1608,8 +1605,6 @@ function renderLog(){
   $('noloc').classList.toggle('hidden',!(loaded&&!S.locs.length));
   const te=$('tedit');if(!te.classList.contains('hidden')&&!te.contains(document.activeElement))paintEdit();
   $('connect').classList.toggle('hidden',Sync.connected);
-  const all=sortedTrips();
-  $('recent').innerHTML=all.length?all.slice(0,5).map(tripRow).join(''):'<p class="note">No trips yet. Tap a location above to log one.</p>';
 }
 $('locs').addEventListener('click',async e=>{
   const b=e.target.closest('.loc');if(!b)return;
@@ -1732,7 +1727,7 @@ $('et-del').addEventListener('click',async()=>{
   const t=editing;if(!t)return;const {id,...body}=t;
   try{await db.doc('trips/'+id).delete();closeTrip();toast('Trip deleted',()=>db.doc('trips/'+id).set(body))}catch(err){toast('Could not delete. Try again.')}
 });
-for(const el of [$('recent'),$('tl')])el.addEventListener('click',e=>{const b=e.target.closest('.trip');if(b)openTrip(b.dataset.id)});
+for(const el of [$('tl')])el.addEventListener('click',e=>{const b=e.target.closest('.trip');if(b)openTrip(b.dataset.id)});
 
 /* settings: locations, rates, sync, backup */
 const MASK='••••••••';
@@ -1811,7 +1806,7 @@ function hotSnap(){}
 function start(data){
   if(data?.draft){draft=data.draft;}
   let h0=location.hash.slice(1);if(!VIEWS.includes(h0)||h0==='edit'){try{h0=sessionStorage.getItem('mv-view')}catch(e){h0=''}}
-  if(VIEWS.includes(h0)&&h0!=='edit')view=h0;
+  if(VIEWS.includes(h0)&&h0!=='edit')view=h0==='log'?'trips':h0;
   $('d').value=today();
   if(data?.view&&(data.view!=='edit'||draft))view=data.view;
   render();

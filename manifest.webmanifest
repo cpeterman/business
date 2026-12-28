@@ -2,7 +2,7 @@
   "name": "Books",
   "short_name": "Books",
   "description": "Private bookkeeping.",
-  "start_url": "./#log",
+  "start_url": "./#trips",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f8f4ef",
