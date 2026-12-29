@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Books</title>
 <meta name="description" content="Log work trips, bill them at the mileage rate, make invoices, track payments and expenses.">
 <meta name="theme-color" content="#12263d">
@@ -397,6 +397,14 @@ button.sh:hover:not(.pri):not(.dark):not(.link):not(.warn){background:none;color
 .rrow.editing{background:var(--soft);box-shadow:inset 4px 0 0 var(--brand)}
 .reg #txForm{margin:0!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:inset 4px 0 0 var(--brand);background:var(--soft);scroll-margin-bottom:90px}
 .balrow{gap:8px;margin:0 0 12px}
+
+/* keep the top clear of the phone's status bar */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:14}
+aside{padding-top:calc(24px + env(safe-area-inset-top))}
+main.wrap{padding-top:calc(32px + env(safe-area-inset-top))}
+.bulk{top:calc(8px + env(safe-area-inset-top))}
+.ov{padding-top:calc(12px + env(safe-area-inset-top))}
+@media(max-width:860px){aside{padding-top:calc(14px + env(safe-area-inset-top))}main.wrap{padding-top:16px}}
 </style>
 </head>
 <body>
