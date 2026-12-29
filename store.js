@@ -111,9 +111,14 @@
       if (res.status === 404) return { sha: null, docs: {}, missing: true };
       if (!res.ok) throw httpErr(res.status);
       const j = await res.json();
-      if (!j.content && j.size > 0) throw { msg: 'data.json is too large for the GitHub contents API (over 1 MB). Download a backup and start a new data file.' };
+      let text = j.content ? b64dec(j.content) : '';
+      if (!j.content && j.size > 0) {   // over 1 MB GitHub leaves the content out: ask for that exact version's raw bytes
+        const raw = await root.fetch(api.url.split('/contents/')[0] + '/git/blobs/' + j.sha, { headers: Object.assign({}, api.headers, { Accept: 'application/vnd.github.raw+json' }), cache: 'no-store' });
+        if (!raw.ok) throw httpErr(raw.status);
+        text = await raw.text();
+      }
       let parsed = {};
-      try { parsed = j.content ? JSON.parse(b64dec(j.content)) : {}; } catch (e) { throw { msg: 'data.json in the repo is not valid. Fix or restore it from a backup.' }; }
+      try { parsed = text ? JSON.parse(text) : {}; } catch (e) { throw { msg: 'data.json in the repo is not valid. Fix or restore it from a backup.' }; }
       return { sha: j.sha, docs: (parsed && parsed.docs) || {} };
     },
     async _put(api, docs, sha) {
