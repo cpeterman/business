@@ -289,11 +289,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 .loc span{font-size:12px;line-height:1.3}
 
 /* phone simplification */
-.moreb{display:none}
+.moreb,.txmenu{display:none}
 @media(max-width:860px){
   .moreb{display:inline-flex}
-  #v-txns .xtra,#v-txns #txCsv{display:none}
-  #v-txns.showx .xtra,#v-txns.showx #txCsv{display:inline-flex}
+  #v-txns .ph>button:not(#rgMore),#v-txns .balrow,#v-txns #txCsv,#v-txns #rgPick:not([data-on]){display:none}
+  #v-txns .ph{position:relative;flex-wrap:nowrap}
+  #v-txns #rgMore{min-width:48px;justify-content:center;font-size:22px}
+  #v-txns .txmenu:not(.hidden){display:grid;position:absolute;top:calc(100% + 6px);right:0;z-index:13;min-width:220px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgb(0 0 0/.22)}
+  #v-txns .txmenu button{display:flex;justify-content:flex-start;border:0;background:none;box-shadow:none;width:100%;min-height:46px}
   #v-txns .ph p{display:none}
   .acct{min-width:0;padding:10px 14px}.acct.add{min-width:0}
   .filters select{display:none;flex:1 1 40%}.filters.open select{display:block}
@@ -932,7 +935,7 @@ function renderTxns(){
   const one=rg.acct!=='all';
   const none=!list.length&&Object.keys(S.txns).length===0;
   $('v-txns').innerHTML=`<div class="ph"><div><h2>Register</h2><p>Every dollar in and out</p></div><span class="sp"></span>
-    <button class="xtra" id="rgImp">Import bank CSV</button><button class="xtra" id="addXfer">Transfer</button><button id="addInc">Add income</button><button class="pri" id="addExp">Add expense</button><button class="moreb" id="rgMore" aria-label="More actions">⋯</button></div>
+    <button class="xtra" id="rgImp">Import bank CSV</button><button class="xtra" id="addXfer">Transfer</button><button id="addInc">Add income</button><button class="pri" id="addExp">Add expense</button><button class="moreb" id="rgMore" aria-label="More actions" aria-haspopup="true" aria-expanded="${rgm}">⋯</button><div class="txmenu${rgm?'':' hidden'}">${[['addExp','Add expense'],['addInc','Add income'],['addXfer','Transfer'],...(list.length?[['rgBal','Fix balance'],['rgRec','Reconcile']]:[]),['rgPick',rgPick?'Done selecting':'Select'],['rgImp','Import bank CSV'],['txCsv','Export CSV']].map(([k,l])=>`<button data-run="${k}">${l}</button>`).join('')}</div></div>
   <div class="accts"><button class="acct" data-acct="all" aria-pressed="${!one}"><span>All accounts</span><b>${esc(money(total))}</b></button>
     ${list.map(a=>`<button class="acct" data-acct="${esc(a.id)}" aria-pressed="${rg.acct===a.id}"><span>${esc(a.name)}</span><b>${esc(money(acctBalance(a.id)))}</b></button>`).join('')}
     <button class="acct add" id="goAccts"><span>+ Accounts</span></button></div>
@@ -943,7 +946,7 @@ function renderTxns(){
     <select id="rgYear" aria-label="Year"><option value="all">All years</option>${years.map(y=>`<option ${y===rg.year?'selected':''}>${esc(y)}</option>`).join('')}</select>
     <select id="rgCat" aria-label="Category"><option value="all">All categories</option>${cats.map(c=>`<option ${c===rg.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <select id="rgStatus" aria-label="Show">${[['all','Everything'],['uncleared','Not cleared'],['unrec','Not reconciled'],['norcpt','Expenses without a receipt'],['uncat','Uncategorized']].map(([k,l])=>`<option value="${k}" ${rg.status===k?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="rgSortSel" class="msort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${rgSort.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select><button class="moreb" id="rgPick">${rgPick?'Done':'Select'}</button>
+    <select id="rgSortSel" class="msort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${rgSort.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select><button class="moreb" id="rgPick"${rgPick?' data-on':''}>${rgPick?'Done':'Select'}</button>
     <button id="txCsv">Export CSV</button></div>
   ${bulkBar(sel)}
   <div class="panel reg${rgPick?' picking':''}${one?'':' nobal'}">
@@ -1209,7 +1212,8 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='bkSame'){
     const rows=regFilter(regRows()).filter(canBulk),names=new Set(rows.filter(r=>rgSel.has(r.id)).map(r=>r.party.trim().toLowerCase()));
     for(const r of rows)if(names.has(r.party.trim().toLowerCase()))rgSel.add(r.id);return renderTxns()}
-  if(b.id==='rgMore'){rgm=!rgm;$('v-txns').classList.toggle('showx',rgm);return}
+  if(b.id==='rgMore')return txMenu(!rgm);
+  if(b.dataset.run){txMenu(false);$(b.dataset.run).click();return}
   if(b.id==='rgFilt'){rgf=!rgf;b.parentElement.classList.toggle('open',rgf);return}
   if(b.id==='txCsv')return saveFile(`Register-${today()}.csv`,new Blob([txCSV()],{type:'text/csv'}),'Register exported');
   if(b.id==='rgImp'){if(!imp){const inp=document.createElement('input');inp.type='file';inp.accept='.csv,text/csv,text/plain';inp.onchange=async()=>{const f=inp.files[0];if(f)impStart(await f.text(),f.name)};inp.click()}return}
@@ -1223,6 +1227,9 @@ $('v-txns').addEventListener('click',async e=>{
   if(b.id==='rc-done')return finishRecon();
   if(b.dataset.tx){const x=S.txns[b.dataset.tx];if(!x)return;const same=txEdit?.id===x.id;txEdit=same?null:{...x};pendingReceipt=null;rmReceipt=false;renderTxns();$('txForm')?.scrollIntoView({block:'nearest'})}
 });
+function txMenu(open){rgm=open;document.querySelector('#v-txns .txmenu')?.classList.toggle('hidden',!open);$('rgMore')?.setAttribute('aria-expanded',String(open))}
+// a tap anywhere else closes the Register menu
+document.addEventListener('click',e=>{if(rgm&&e.isTrusted&&!e.target.closest('.txmenu,#rgMore'))txMenu(false)});
 $('v-txns').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.rrow[data-tx]')){e.preventDefault();e.target.click()}});
 function txCSV(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Date','Account','Type','Payee','Category','Memo','Money out','Money in','Cleared','Receipt']];
