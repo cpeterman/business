@@ -413,7 +413,7 @@ main.wrap{padding-top:calc(32px + env(safe-area-inset-top))}
 <body>
 <div class="app">
 <aside>
-  <div class="brand"><div class="logo" id="logo">$</div><div><b id="bizTitle">Books</b><span id="bizSub">Bookkeeping</span></div></div>
+  <div class="brand"><img class="logo" id="logo" src="icons/icon-192.png" alt=""><div><b id="bizTitle">Books</b><span id="bizSub">Bookkeeping</span></div></div>
   <nav id="nav">
     <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Invoices</button>
@@ -588,7 +588,6 @@ async function saveFile(name,blob,msg){
 function renderHead(){
   $('bizTitle').textContent=S.biz.name||'Books';
   $('bizSub').textContent=S.biz.name?'Invoicing and books':'Bookkeeping';
-  $('logo').textContent='$';
   paintSync(Sync);
   for(const b of document.querySelectorAll('#nav button,#tabbar button[data-v],#more button[data-v]'))b.setAttribute('aria-current',String(b.dataset.v===(view==='edit'?'list':view)));
   const mb=$('tabMore');if(mb)mb.setAttribute('aria-current',String(!['home','trips','txns','list','edit'].includes(view)));
